@@ -10,3 +10,12 @@ export const CITIES: City[] = [
 ];
 
 export const DEFAULT_CITY = CITIES[0];
+
+export const SortType = {
+  Popular: 'Popular',
+  PriceLowToHigh: 'Price: low to high',
+  PriceHighToLow: 'Price: high to low',
+  TopRated: 'Top rated first',
+} as const;
+
+export type SortType = typeof SortType[keyof typeof SortType];
