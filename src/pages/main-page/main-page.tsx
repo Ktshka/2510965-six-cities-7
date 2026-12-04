@@ -1,9 +1,12 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+
 import CityList from '../../components/city-list/city-list';
 import Map from '../../components/map/map';
 import OffersList from '../../components/offer-list/offer-list';
 import SortingOptions from '../../components/sorting-options/sorting-options';
+import Spinner from '../../components/spinner/spinner';
+
 import { CITIES, SortType } from '../../const';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { changeCity } from '../../store/action';
@@ -14,6 +17,9 @@ function MainPage() {
 
   const city = useAppSelector((state) => state.city);
   const offers = useAppSelector((state) => state.offers);
+  const isOffersLoading = useAppSelector(
+    (state) => state.isOffersLoading
+  );
 
   const [activeSortType, setActiveSortType] = useState<SortType>(
     SortType.Popular
@@ -22,38 +28,50 @@ function MainPage() {
   const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
 
   // Отбираем предложения выбранного города.
-  const cityOffers = offers.filter(
-    (offer) => offer.city.name === city.name
+  const cityOffers = useMemo(
+    () => offers.filter((offer) => offer.city.name === city.name),
+    [offers, city.name]
   );
 
   // Сортируем предложения в зависимости от выбранного варианта.
-  // Исходный массив offers не изменяется.
-  const sortedOffers = [...cityOffers].sort((offerA, offerB) => {
+  // Исходный массив предложений не изменяется.
+  const sortedOffers = useMemo(() => {
+    const offersToSort = [...cityOffers];
+
     switch (activeSortType) {
       case SortType.PriceLowToHigh:
-        return offerA.price - offerB.price;
+        return offersToSort.sort(
+          (offerA, offerB) => offerA.price - offerB.price
+        );
 
       case SortType.PriceHighToLow:
-        return offerB.price - offerA.price;
+        return offersToSort.sort(
+          (offerA, offerB) => offerB.price - offerA.price
+        );
 
       case SortType.TopRated:
-        return offerB.rating - offerA.rating;
+        return offersToSort.sort(
+          (offerA, offerB) => offerB.rating - offerA.rating
+        );
 
       case SortType.Popular:
       default:
-        return 0;
+        return offersToSort;
     }
-  });
+  }, [cityOffers, activeSortType]);
 
+  // Обработчик выбора города.
   const handleCityChange = (newCity: City) => {
     dispatch(changeCity(newCity));
     setActiveOfferId(null);
   };
 
+  // Обработчик выбора варианта сортировки.
   const handleSortTypeChange = (sortType: SortType) => {
     setActiveSortType(sortType);
   };
 
+  // Обработчик наведения на карточку предложения.
   const handleActiveOfferChange = (offerId: string | null) => {
     setActiveOfferId(offerId);
   };
@@ -85,10 +103,13 @@ function MainPage() {
                     className="header__nav-link header__nav-link--profile"
                     to="/favorites"
                   >
-                    <div className="header__avatar-wrapper user__avatar-wrapper"></div>
+                    <div className="header__avatar-wrapper user__avatar-wrapper">
+                    </div>
+
                     <span className="header__user-name user__name">
                       Oliver.conner@gmail.com
                     </span>
+
                     <span className="header__favorite-count">3</span>
                   </Link>
                 </li>
@@ -129,19 +150,25 @@ function MainPage() {
                 onSortTypeChange={handleSortTypeChange}
               />
 
-              <OffersList
-                offers={sortedOffers}
-                onActiveOfferChange={handleActiveOfferChange}
-              />
+              {isOffersLoading ? (
+                <Spinner />
+              ) : (
+                <OffersList
+                  offers={sortedOffers}
+                  onActiveOfferChange={handleActiveOfferChange}
+                />
+              )}
             </section>
 
             <div className="cities__right-section">
-              <Map
-                city={city}
-                offers={cityOffers}
-                className="cities__map"
-                activeOfferId={activeOfferId}
-              />
+              {!isOffersLoading && (
+                <Map
+                  city={city}
+                  offers={cityOffers}
+                  className="cities__map"
+                  activeOfferId={activeOfferId}
+                />
+              )}
             </div>
           </div>
         </div>

@@ -3,12 +3,10 @@ import ReactDOM from 'react-dom/client';
 import { Provider } from 'react-redux';
 import App from './app/app';
 import { store } from './store';
-import { fillOffers } from './store/action';
-import { offers } from './mocks/offers';
+import { fetchOffers } from './store/action';
 import { reviews } from './mocks/reviews';
 
-// Пока используем тестовые данные: кладём все предложения в хранилище
-store.dispatch(fillOffers(offers));
+store.dispatch(fetchOffers());
 
 const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement
