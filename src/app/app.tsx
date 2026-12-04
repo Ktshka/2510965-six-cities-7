@@ -5,18 +5,21 @@ import FavoritesPage from '../pages/favorites-page/favorites-page';
 import OfferPage from '../pages/offer-page/offer-page';
 import NotFoundPage from '../pages/not-found-page/not-found-page';
 import PrivateRoute from '../components/private-route/private-route';
-import { Offer } from '../types/offer';
+import { useAppSelector } from '../hooks';
+import { Review } from '../types/review';
 
 type AppProps = {
-  offers: Offer[];
+  reviews: Review[];
 };
 
-function App({ offers }: AppProps) {
+function App({ reviews }: AppProps) {
+  const offers = useAppSelector((state) => state.offers);
+
   return (
     <BrowserRouter>
       <Routes>
         {/* Маршрут для Главной */}
-        <Route path="/" element={<MainPage offers={offers} />} />
+        <Route path="/" element={<MainPage />} />
 
         {/* Маршрут для Логина */}
         <Route path="/login" element={<LoginPage />} />
@@ -32,7 +35,7 @@ function App({ offers }: AppProps) {
         />
 
         {/* Маршрут для Оффера (с динамическим ID) */}
-        <Route path="/offer/:id" element={<OfferPage offers={offers} />} />
+        <Route path="/offer/:id" element={<OfferPage offers={offers} reviews={reviews} />} />
 
         {/* Маршрут для 404 (catch-all) */}
         <Route path="*" element={<NotFoundPage />} />
