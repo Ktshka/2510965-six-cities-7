@@ -158,7 +158,12 @@ function OfferPage({ offers, reviews }: OfferPageProps) {
               </section>
             </div>
           </div>
-          <Map city={offer.city} offers={nearOffers} className="offer__map" />
+          <Map
+            city={offer.city}
+            offers={nearOffers}
+            className="offer__map"
+            activeOfferId={null}
+          />
         </section>
         <div className="container">
           <section className="near-places places">
