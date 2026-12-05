@@ -1,4 +1,5 @@
 import { configureStore } from '@reduxjs/toolkit';
+
 import { createAPI } from '../api';
 import { reducer } from './reducer';
 
