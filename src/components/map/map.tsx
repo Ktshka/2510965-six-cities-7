@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { memo, useEffect, useRef } from 'react';
+
 import leaflet from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
 import useMap from '../../hooks/use-map';
-import { City, Offer } from '../../types/offer';
+import type { City, Offer } from '../../types/offer';
 
 type MapProps = {
   city: City;
@@ -24,11 +25,15 @@ const activeMarkerIcon = leaflet.icon({
   iconAnchor: [13.5, 39],
 });
 
-function Map({ city, offers, className, activeOfferId }: MapProps) {
+function Map({
+  city,
+  offers,
+  className,
+  activeOfferId,
+}: MapProps) {
   const mapRef = useRef<HTMLElement | null>(null);
   const map = useMap(mapRef, city);
 
-  // Храним маркеры по ID предложения.
   const markersRef = useRef<Record<string, leaflet.Marker>>({});
 
   useEffect(() => {
@@ -76,4 +81,4 @@ function Map({ city, offers, className, activeOfferId }: MapProps) {
   );
 }
 
-export default Map;
+export default memo(Map);

@@ -1,4 +1,13 @@
-import { ChangeEvent, FormEvent, Fragment, useState } from 'react';
+import {
+  ChangeEvent,
+  FormEvent,
+  Fragment,
+  useState,
+} from 'react';
+
+import { useAppDispatch, useAppSelector } from '../../hooks';
+import { postReview } from '../../store/action';
+import { selectIsReviewSending } from '../../store/selectors';
 
 const MIN_COMMENT_LENGTH = 50;
 
@@ -15,30 +24,76 @@ type ReviewFormState = {
   review: string;
 };
 
-function ReviewForm() {
+type ReviewFormProps = {
+  offerId: string;
+};
+
+function ReviewForm({ offerId }: ReviewFormProps) {
+  const dispatch = useAppDispatch();
+  const isReviewSending = useAppSelector(selectIsReviewSending);
+
   const [formData, setFormData] = useState<ReviewFormState>({
     rating: 0,
     review: '',
   });
 
   const handleRatingChange = (evt: ChangeEvent<HTMLInputElement>) => {
-    setFormData({ ...formData, rating: Number(evt.target.value) });
+    setFormData({
+      ...formData,
+      rating: Number(evt.target.value),
+    });
   };
 
   const handleReviewChange = (evt: ChangeEvent<HTMLTextAreaElement>) => {
-    setFormData({ ...formData, review: evt.target.value });
+    setFormData({
+      ...formData,
+      review: evt.target.value,
+    });
   };
 
-  const handleSubmit = (evt: FormEvent<HTMLFormElement>) => {
+  const isSubmitDisabled =
+    formData.rating === 0 ||
+    formData.review.trim().length < MIN_COMMENT_LENGTH ||
+    isReviewSending;
+
+  const handleSubmit = async (evt: FormEvent<HTMLFormElement>) => {
     evt.preventDefault();
-    // отправка на сервер будет реализована в следующих модулях
-  };
 
-  const isSubmitDisabled = formData.rating === 0 || formData.review.length < MIN_COMMENT_LENGTH;
+    if (isSubmitDisabled) {
+      return;
+    }
+
+    try {
+      await dispatch(
+        postReview({
+          offerId,
+          review: {
+            comment: formData.review,
+            rating: formData.rating,
+          },
+        }),
+      ).unwrap();
+
+      setFormData({
+        rating: 0,
+        review: '',
+      });
+    } catch {
+      // При ошибке отправки введённые данные остаются в форме.
+    }
+  };
 
   return (
-    <form className="reviews__form form" action="#" method="post" onSubmit={handleSubmit}>
-      <label className="reviews__label form__label" htmlFor="review">Your review</label>
+    <form
+      className="reviews__form form"
+      action="#"
+      method="post"
+      onSubmit={handleSubmit}
+    >
+      <label className="reviews__label form__label" htmlFor="review">
+        Your review
+      </label>
+
       <div className="reviews__rating-form form__rating">
         {RATING_STARS.map(({ value, id, title }) => (
           <Fragment key={id}>
@@ -50,8 +105,14 @@ function ReviewForm() {
               type="radio"
               checked={formData.rating === value}
               onChange={handleRatingChange}
+              disabled={isReviewSending}
             />
-            <label htmlFor={id} className="reviews__rating-label form__rating-label" title={title}>
+
+            <label
+              htmlFor={id}
+              className="reviews__rating-label form__rating-label"
+              title={title}
+            >
               <svg className="form__star-image" width="37" height="33">
                 <use xlinkHref="#icon-star" />
               </svg>
@@ -59,6 +120,7 @@ function ReviewForm() {
           </Fragment>
         ))}
       </div>
+
       <textarea
         className="reviews__textarea form__textarea"
         id="review"
@@ -66,12 +128,26 @@ function ReviewForm() {
         placeholder="Tell how was your stay, what you like and what can be improved"
         value={formData.review}
         onChange={handleReviewChange}
+        disabled={isReviewSending}
       />
+
       <div className="reviews__button-wrapper">
         <p className="reviews__help">
-          To submit review please make sure to set <span className="reviews__star">rating</span> and describe your stay with at least <b className="reviews__text-amount">{MIN_COMMENT_LENGTH} characters</b>.
+          To submit review please make sure to set{' '}
+          <span className="reviews__star">rating</span> and describe your stay
+          with at least{' '}
+          <b className="reviews__text-amount">
+            {MIN_COMMENT_LENGTH} characters
+          </b>.
         </p>
-        <button className="reviews__submit form__submit button" type="submit" disabled={isSubmitDisabled}>Submit</button>
+
+        <button
+          className="reviews__submit form__submit button"
+          type="submit"
+          disabled={isSubmitDisabled}
+        >
+          {isReviewSending ? 'Submitting...' : 'Submit'}
+        </button>
       </div>
     </form>
   );

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
+
 import { SortType } from '../../const';
 
 type SortingOptionsProps = {
@@ -76,4 +77,4 @@ function SortingOptions({
   );
 }
 
-export default SortingOptions;
+export default memo(SortingOptions);
