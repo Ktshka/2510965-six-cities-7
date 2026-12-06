@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 
+import FavoriteButton from '../../components/favorite-button/favorite-button';
 import Map from '../../components/map/map';
 import OffersList from '../../components/offer-list/offer-list';
 import ReviewForm from '../../components/review-form/review-form';
@@ -21,6 +22,8 @@ import {
   selectIsOfferLoading,
   selectIsOfferNotFound,
   selectAuthorizationStatus,
+  selectFavoriteOffersCount,
+  selectUser,
 } from '../../store/selectors';
 
 const MAX_RATING = 5;
@@ -40,6 +43,8 @@ function OfferPage() {
   const isOfferLoading = useAppSelector(selectIsOfferLoading);
   const isOfferNotFound = useAppSelector(selectIsOfferNotFound);
   const authorizationStatus = useAppSelector(selectAuthorizationStatus);
+  const favoriteOffersCount = useAppSelector(selectFavoriteOffersCount);
+  const user = useAppSelector(selectUser);
 
   useEffect(() => {
     if (!id) {
@@ -89,12 +94,13 @@ function OfferPage() {
                     className="header__nav-link header__nav-link--profile"
                     to="/favorites"
                   >
-                    <div className="header__avatar-wrapper user__avatar-wrapper">
-                    </div>
+                    <div className="header__avatar-wrapper user__avatar-wrapper" />
                     <span className="header__user-name user__name">
-                      Oliver.conner@gmail.com
+                      {user?.email}
                     </span>
-                    <span className="header__favorite-count">3</span>
+                    <span className="header__favorite-count">
+                      {favoriteOffersCount}
+                    </span>
                   </Link>
                 </li>
 
@@ -138,26 +144,12 @@ function OfferPage() {
               <div className="offer__name-wrapper">
                 <h1 className="offer__name">{offer.title}</h1>
 
-                <button
-                  className={`offer__bookmark-button button${offer.isFavorite ? ' offer__bookmark-button--active' : ''}`}
-                  type="button"
-                >
-                  <svg
-                    className="offer__bookmark-icon"
-                    width="31"
-                    height="33"
-                  >
-                    <use xlinkHref="#icon-bookmark" />
-                  </svg>
-                  <span className="visually-hidden">
-                    {offer.isFavorite ? 'In bookmarks' : 'To bookmarks'}
-                  </span>
-                </button>
+                <FavoriteButton offer={offer} variant="offer" />
               </div>
 
               <div className="offer__rating rating">
                 <div className="offer__stars rating__stars">
-                  <span style={{ width: ratingWidth }}></span>
+                  <span style={{ width: ratingWidth }} />
                   <span className="visually-hidden">Rating</span>
                 </div>
                 <span className="offer__rating-value rating__value">
@@ -200,7 +192,9 @@ function OfferPage() {
 
                 <div className="offer__host-user user">
                   <div
-                    className={`offer__avatar-wrapper${offer.host.isPro ? ' offer__avatar-wrapper--pro' : ''} user__avatar-wrapper`}
+                    className={`offer__avatar-wrapper${
+                      offer.host.isPro ? ' offer__avatar-wrapper--pro' : ''
+                    } user__avatar-wrapper`}
                   >
                     <img
                       className="offer__avatar user__avatar"

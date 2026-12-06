@@ -10,6 +10,14 @@ export const selectCity = (state: RootState) =>
 export const selectOffers = (state: RootState) =>
   state.offers.offers;
 
+export const selectFavoriteOffers = (state: RootState) =>
+  state.offers.favoriteOffers;
+
+export const selectFavoriteOffersCount = createSelector(
+  [selectFavoriteOffers],
+  (favoriteOffers) => favoriteOffers.length,
+);
+
 export const selectIsOffersLoading = (state: RootState) =>
   state.offers.isOffersLoading;
 

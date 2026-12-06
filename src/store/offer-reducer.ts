@@ -4,8 +4,9 @@ import type { Offer } from '../types/offer';
 import type { Review } from '../types/review';
 
 import {
-  fetchOffer,
+  changeFavoriteStatus,
   fetchNearOffers,
+  fetchOffer,
   fetchReviews,
   postReview,
 } from './action';
@@ -59,5 +60,13 @@ export const offerReducer = createReducer(initialState, (builder) =>
     })
     .addCase(postReview.rejected, (state) => {
       state.isReviewSending = false;
+    })
+    .addCase(changeFavoriteStatus.fulfilled, (state, action) => {
+      if (state.offer?.id === action.payload.id) {
+        state.offer = {
+          ...action.payload,
+          isFavorite: action.meta.arg.status === 1,
+        };
+      }
     }),
 );

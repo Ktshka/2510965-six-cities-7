@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 
 import MainPage from '../pages/main-page/main-page';
@@ -7,11 +8,22 @@ import OfferPage from '../pages/offer-page/offer-page';
 import NotFoundPage from '../pages/not-found-page/not-found-page';
 import PrivateRoute from '../components/private-route/private-route';
 
-import { useAppSelector } from '../hooks';
-import { selectOffers } from '../store/selectors';
+import { useAppDispatch, useAppSelector } from '../hooks';
+import { fetchFavoriteOffers } from '../store/action';
+import {
+  selectAuthorizationStatus,
+} from '../store/selectors';
+import { AuthorizationStatus } from '../const';
 
 function App() {
-  const offers = useAppSelector(selectOffers);
+  const dispatch = useAppDispatch();
+  const authorizationStatus = useAppSelector(selectAuthorizationStatus);
+
+  useEffect(() => {
+    if (authorizationStatus === AuthorizationStatus.Auth) {
+      dispatch(fetchFavoriteOffers());
+    }
+  }, [authorizationStatus, dispatch]);
 
   return (
     <BrowserRouter>
@@ -22,7 +34,7 @@ function App() {
           path="/favorites"
           element={
             <PrivateRoute>
-              <FavoritesPage offers={offers} />
+              <FavoritesPage />
             </PrivateRoute>
           }
         />

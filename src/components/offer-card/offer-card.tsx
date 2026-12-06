@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { Link } from 'react-router-dom';
 
+import FavoriteButton from '../favorite-button/favorite-button';
 import type { Offer } from '../../types/offer';
 
 export type CardVariant = 'cities' | 'favorites' | 'near-places';
@@ -76,24 +77,7 @@ function OfferCard({
             </span>
           </div>
 
-          <button
-            className={`place-card__bookmark-button button${
-              isFavorite ? ' place-card__bookmark-button--active' : ''
-            }`}
-            type="button"
-          >
-            <svg
-              className="place-card__bookmark-icon"
-              width="18"
-              height="19"
-            >
-              <use xlinkHref="#icon-bookmark" />
-            </svg>
-
-            <span className="visually-hidden">
-              {isFavorite ? 'In bookmarks' : 'To bookmarks'}
-            </span>
-          </button>
+          <FavoriteButton offer={offer} variant="card" />
         </div>
 
         <div className="place-card__rating rating">
