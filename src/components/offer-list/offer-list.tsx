@@ -1,5 +1,7 @@
+import { memo } from 'react';
+
 import OfferCard from '../offer-card/offer-card';
-import { Offer } from '../../types/offer';
+import type { Offer } from '../../types/offer';
 
 export type OffersListVariant = 'cities' | 'near-places';
 
@@ -26,12 +28,11 @@ function OffersList({
           key={offer.id}
           offer={offer}
           variant={variant}
-          onMouseEnter={() => onActiveOfferChange?.(offer.id)}
-          onMouseLeave={() => onActiveOfferChange?.(null)}
+          onActiveOfferChange={onActiveOfferChange}
         />
       ))}
     </div>
   );
 }
 
-export default OffersList;
+export default memo(OffersList);

@@ -5,7 +5,6 @@ import { Provider } from 'react-redux';
 import App from './app/app';
 import { store } from './store';
 import { fetchOffers, checkAuth } from './store/action';
-import { reviews } from './mocks/reviews';
 
 store.dispatch(fetchOffers());
 store.dispatch(checkAuth());
@@ -17,7 +16,7 @@ const root = ReactDOM.createRoot(
 root.render(
   <React.StrictMode>
     <Provider store={store}>
-      <App reviews={reviews} />
+      <App />
     </Provider>
   </React.StrictMode>
 );
