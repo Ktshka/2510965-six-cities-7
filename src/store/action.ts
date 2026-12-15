@@ -4,19 +4,12 @@ import type { AxiosInstance } from 'axios';
 
 import type { City, Offer } from '../types/offer';
 import type { AuthInfo, LoginData } from '../types/auth-info';
-import type { NewReview, Review } from '../types/review';
+import type { Review, NewReview } from '../types/review';
 import { saveToken } from '../services/token';
 
 type ThunkExtra = {
   extra: AxiosInstance;
   rejectValue: number;
-};
-
-type FavoriteStatus = 0 | 1;
-
-type ChangeFavoriteStatusData = {
-  offerId: string;
-  status: FavoriteStatus;
 };
 
 const getErrorStatus = (error: unknown): number => {
@@ -25,6 +18,11 @@ const getErrorStatus = (error: unknown): number => {
   }
 
   return 0;
+};
+
+type OfferThunkConfig = {
+  extra: AxiosInstance;
+  rejectValue: number;
 };
 
 export const changeCity = createAction<City>('city/change');
@@ -50,7 +48,7 @@ export const fetchOffers = createAsyncThunk<
 export const fetchOffer = createAsyncThunk<
   Offer,
   string,
-  ThunkExtra
+  OfferThunkConfig
 >(
   'offer/fetch',
   async (offerId, { extra: api, rejectWithValue }) => {
@@ -58,6 +56,18 @@ export const fetchOffer = createAsyncThunk<
       const { data } = await api.get<Offer>(`/offers/${offerId}`);
       return data;
     } catch (error) {
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'response' in error &&
+        error.response &&
+        typeof error.response === 'object' &&
+        'status' in error.response &&
+        error.response.status === 404
+      ) {
+        return rejectWithValue(404);
+      }
+
       return rejectWithValue(getErrorStatus(error));
     }
   },
@@ -89,7 +99,9 @@ export const fetchReviews = createAsyncThunk<
   'reviews/fetch',
   async (offerId, { extra: api, rejectWithValue }) => {
     try {
-      const { data } = await api.get<Review[]>(`/comments/${offerId}`);
+      const { data } = await api.get<Review[]>(
+        `/comments/${offerId}`,
+      );
       return data;
     } catch (error) {
       return rejectWithValue(getErrorStatus(error));
@@ -108,40 +120,6 @@ export const postReview = createAsyncThunk<
       const { data } = await api.post<Review>(
         `/comments/${offerId}`,
         review,
-      );
-      return data;
-    } catch (error) {
-      return rejectWithValue(getErrorStatus(error));
-    }
-  },
-);
-
-export const fetchFavoriteOffers = createAsyncThunk<
-  Offer[],
-  undefined,
-  ThunkExtra
->(
-  'favorites/fetch',
-  async (_arg, { extra: api, rejectWithValue }) => {
-    try {
-      const { data } = await api.get<Offer[]>('/favorite');
-      return data;
-    } catch (error) {
-      return rejectWithValue(getErrorStatus(error));
-    }
-  },
-);
-
-export const changeFavoriteStatus = createAsyncThunk<
-  Offer,
-  ChangeFavoriteStatusData,
-  ThunkExtra
->(
-  'favorites/changeStatus',
-  async ({ offerId, status }, { extra: api, rejectWithValue }) => {
-    try {
-      const { data } = await api.post<Offer>(
-        `/favorite/${offerId}/${status}`,
       );
       return data;
     } catch (error) {
