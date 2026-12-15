@@ -12,10 +12,6 @@ type ThunkExtra = {
   rejectValue: number;
 };
 
-type PostReviewData = ReviewData & {
-  offerId: string;
-};
-
 const getErrorStatus = (error: unknown): number => {
   if (isAxiosError(error)) {
     return error.response?.status ?? 0;
@@ -52,73 +48,6 @@ export const fetchOffers = createAsyncThunk<
 export const fetchOffer = createAsyncThunk<
   Offer,
   string,
-  ThunkExtra
->(
-  'offer/fetch',
-  async (offerId, { extra: api, rejectWithValue }) => {
-    try {
-      const { data } = await api.get<Offer>(`/offers/${offerId}`);
-      return data;
-    } catch (error) {
-      return rejectWithValue(getErrorStatus(error));
-    }
-  },
-);
-
-export const fetchNearbyOffers = createAsyncThunk<
-  Offer[],
-  string,
-  ThunkExtra
->(
-  'offer/fetchNearby',
-  async (offerId, { extra: api, rejectWithValue }) => {
-    try {
-      const { data } = await api.get<Offer[]>(`/offers/${offerId}/nearby`);
-      return data;
-    } catch (error) {
-      return rejectWithValue(getErrorStatus(error));
-    }
-  },
-);
-
-export const fetchReviews = createAsyncThunk<
-  Review[],
-  string,
-  ThunkExtra
->(
-  'reviews/fetch',
-  async (offerId, { extra: api, rejectWithValue }) => {
-    try {
-      const { data } = await api.get<Review[]>(`/comments/${offerId}`);
-      return data;
-    } catch (error) {
-      return rejectWithValue(getErrorStatus(error));
-    }
-  },
-);
-
-export const postReview = createAsyncThunk<
-  Review,
-  PostReviewData,
-  ThunkExtra
->(
-  'reviews/post',
-  async ({ offerId, comment, rating }, { extra: api, rejectWithValue }) => {
-    try {
-      const { data } = await api.post<Review>(`/comments/${offerId}`, {
-        comment,
-        rating,
-      });
-      return data;
-    } catch (error) {
-      return rejectWithValue(getErrorStatus(error));
-    }
-  },
-);
-
-export const fetchOffer = createAsyncThunk<
-  Offer,
-  string,
   OfferThunkConfig
 >(
   'offer/fetch',
@@ -139,7 +68,7 @@ export const fetchOffer = createAsyncThunk<
         return rejectWithValue(404);
       }
 
-      throw error;
+      return rejectWithValue(getErrorStatus(error));
     }
   },
 );
@@ -150,12 +79,15 @@ export const fetchNearOffers = createAsyncThunk<
   ThunkExtra
 >(
   'offer/fetchNear',
-  async (offerId, { extra: api }) => {
-    const { data } = await api.get<Offer[]>(
-      `/offers/${offerId}/nearby`
-    );
-
-    return data;
+  async (offerId, { extra: api, rejectWithValue }) => {
+    try {
+      const { data } = await api.get<Offer[]>(
+        `/offers/${offerId}/nearby`,
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue(getErrorStatus(error));
+    }
   },
 );
 
@@ -165,12 +97,15 @@ export const fetchReviews = createAsyncThunk<
   ThunkExtra
 >(
   'reviews/fetch',
-  async (offerId, { extra: api }) => {
-    const { data } = await api.get<Review[]>(
-      `/comments/${offerId}`
-    );
-
-    return data;
+  async (offerId, { extra: api, rejectWithValue }) => {
+    try {
+      const { data } = await api.get<Review[]>(
+        `/comments/${offerId}`,
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue(getErrorStatus(error));
+    }
   },
 );
 
@@ -180,13 +115,16 @@ export const postReview = createAsyncThunk<
   ThunkExtra
 >(
   'reviews/post',
-  async ({ offerId, review }, { extra: api }) => {
-    const { data } = await api.post<Review>(
-      `/comments/${offerId}`,
-      review
-    );
-
-    return data;
+  async ({ offerId, review }, { extra: api, rejectWithValue }) => {
+    try {
+      const { data } = await api.post<Review>(
+        `/comments/${offerId}`,
+        review,
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue(getErrorStatus(error));
+    }
   },
 );
 
