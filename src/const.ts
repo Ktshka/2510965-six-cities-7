@@ -26,5 +26,5 @@ export const AuthorizationStatus = {
   Unknown: 'UNKNOWN',
 } as const;
 
-export type AuthorizationStatus = 
+export type AuthorizationStatus =
   typeof AuthorizationStatus[keyof typeof AuthorizationStatus];
