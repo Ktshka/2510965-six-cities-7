@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_CITY } from '../const';
@@ -52,6 +51,7 @@ describe('Offers reducer', () => {
     expect(offersReducer(undefined, { type: 'UNKNOWN_ACTION' })).toEqual({
       city: DEFAULT_CITY,
       offers: [],
+      favoriteOffers: [],
       isOffersLoading: false,
     });
   });
@@ -88,6 +88,7 @@ describe('Offers reducer', () => {
       {
         city: DEFAULT_CITY,
         offers: [],
+        favoriteOffers: [],
         isOffersLoading: true,
       },
       fetchOffers.fulfilled([mockOffer], 'request-id', undefined),
@@ -102,6 +103,7 @@ describe('Offers reducer', () => {
       {
         city: DEFAULT_CITY,
         offers: [],
+        favoriteOffers: [],
         isOffersLoading: true,
       },
       fetchOffers.rejected(

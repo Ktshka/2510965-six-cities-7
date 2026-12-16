@@ -28,7 +28,6 @@ function OfferCard({
     title,
     type,
     price,
-    isFavorite,
     isPremium,
     rating,
     previewImage,
