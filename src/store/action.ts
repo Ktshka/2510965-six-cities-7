@@ -45,6 +45,40 @@ export const fetchOffers = createAsyncThunk<
   },
 );
 
+export const fetchFavoriteOffers = createAsyncThunk<
+  Offer[],
+  undefined,
+  ThunkExtra
+>(
+  'favorite/fetch',
+  async (_arg, { extra: api, rejectWithValue }) => {
+    try {
+      const { data } = await api.get<Offer[]>('/favorite');
+      return data;
+    } catch (error) {
+      return rejectWithValue(getErrorStatus(error));
+    }
+  },
+);
+
+export const changeFavoriteStatus = createAsyncThunk<
+  Offer,
+  { offerId: string; status: number },
+  ThunkExtra
+>(
+  'favorite/changeStatus',
+  async ({ offerId, status }, { extra: api, rejectWithValue }) => {
+    try {
+      const { data } = await api.post<Offer>(
+        `/favorite/${offerId}/${status}`,
+      );
+      return data;
+    } catch (error) {
+      return rejectWithValue(getErrorStatus(error));
+    }
+  },
+);
+
 export const fetchOffer = createAsyncThunk<
   Offer,
   string,

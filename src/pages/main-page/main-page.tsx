@@ -68,6 +68,32 @@ function MainPage() {
 
   const isEmpty = !isOffersLoading && cityOffers.length === 0;
 
+  let placesContent: JSX.Element;
+
+  if (isOffersLoading) {
+    placesContent = <Spinner />;
+  } else if (isEmpty) {
+    placesContent = <EmptyOffers cityName={city.name} />;
+  } else {
+    placesContent = (
+      <>
+        <b className="places__found">
+          {cityOffers.length} places to stay in {city.name}
+        </b>
+
+        <SortingOptions
+          activeSortType={activeSortType}
+          onSortTypeChange={handleSortTypeChange}
+        />
+
+        <OffersList
+          offers={sortedOffers}
+          onActiveOfferChange={handleActiveOfferChange}
+        />
+      </>
+    );
+  }
+
   return (
     <div className="page page--gray page--main">
       <header className="header">
@@ -148,27 +174,7 @@ function MainPage() {
             }`}
           >
             <section className="cities__places places">
-              {isOffersLoading ? (
-                <Spinner />
-              ) : isEmpty ? (
-                <EmptyOffers cityName={city.name} />
-              ) : (
-                <>
-                  <b className="places__found">
-                    {cityOffers.length} places to stay in {city.name}
-                  </b>
-
-                  <SortingOptions
-                    activeSortType={activeSortType}
-                    onSortTypeChange={handleSortTypeChange}
-                  />
-
-                  <OffersList
-                    offers={sortedOffers}
-                    onActiveOfferChange={handleActiveOfferChange}
-                  />
-                </>
-              )}
+              {placesContent}
             </section>
 
             <div className="cities__right-section">

@@ -1,4 +1,3 @@
-
 import { configureStore } from '@reduxjs/toolkit';
 import { describe, expect, it, vi } from 'vitest';
 import type { AxiosInstance } from 'axios';
@@ -9,6 +8,8 @@ import type { Review } from '../types/review';
 
 import {
   fetchOffers,
+  fetchFavoriteOffers,
+  changeFavoriteStatus,
   fetchOffer,
   fetchNearOffers,
   fetchReviews,
@@ -69,7 +70,7 @@ const mockUser: AuthInfo = {
 
 const createTestStore = (api: AxiosInstance) =>
   configureStore({
-    reducer: (state = {}) => state,
+    reducer: (state: { value: number } = { value: 0 }) => state,
     middleware: (getDefaultMiddleware) =>
       getDefaultMiddleware({
         thunk: {
@@ -105,6 +106,32 @@ describe('Async actions', () => {
     const result = await store.dispatch(fetchOffers());
 
     expect(result.type).toBe(fetchOffers.rejected.type);
+  });
+
+  it('fetches favorite offers', async () => {
+    const api = createMockApi();
+    vi.mocked(api.get).mockResolvedValue({ data: [mockOffer] });
+
+    const store = createTestStore(api);
+    const result = await store.dispatch(fetchFavoriteOffers());
+
+    expect(result.type).toBe(fetchFavoriteOffers.fulfilled.type);
+    expect(result.payload).toEqual([mockOffer]);
+    expect(api.get).toHaveBeenCalledWith('/favorite');
+  });
+
+  it('changes favorite status', async () => {
+    const api = createMockApi();
+    vi.mocked(api.post).mockResolvedValue({ data: mockOffer });
+
+    const store = createTestStore(api);
+    const result = await store.dispatch(
+      changeFavoriteStatus({ offerId: 'offer-1', status: 1 }),
+    );
+
+    expect(result.type).toBe(changeFavoriteStatus.fulfilled.type);
+    expect(result.payload).toEqual(mockOffer);
+    expect(api.post).toHaveBeenCalledWith('/favorite/offer-1/1');
   });
 
   it('fetches an offer by ID', async () => {
