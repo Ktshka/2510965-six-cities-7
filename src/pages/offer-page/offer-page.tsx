@@ -1,3 +1,4 @@
+
 import { useEffect } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 
@@ -215,11 +216,7 @@ function OfferPage() {
                 </div>
 
                 <div className="offer__description">
-                  {offer.description.map((paragraph: string) => (
-                    <p className="offer__text" key={paragraph}>
-                      {paragraph}
-                    </p>
-                  ))}
+                  <p className="offer__text">{offer.description}</p>
                 </div>
               </div>
 

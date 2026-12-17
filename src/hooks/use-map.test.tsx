@@ -7,22 +7,21 @@ import leaflet from 'leaflet';
 import type { City } from '../types/offer';
 import useMap from './use-map';
 
-vi.mock('leaflet', () => {
-  const mapInstance = {
+const mocks = vi.hoisted(() => ({
+  mapInstance: {
     setView: vi.fn(),
-  };
-
-  const tileLayerInstance = {
+  },
+  tileLayerInstance: {
     addTo: vi.fn(),
-  };
+  },
+}));
 
-  return {
-    default: {
-      map: vi.fn(() => mapInstance),
-      tileLayer: vi.fn(() => tileLayerInstance),
-    },
-  };
-});
+vi.mock('leaflet', () => ({
+  default: {
+    map: vi.fn(() => mocks.mapInstance),
+    tileLayer: vi.fn(() => mocks.tileLayerInstance),
+  },
+}));
 
 const mockCity: City = {
   name: 'Amsterdam',
@@ -77,11 +76,9 @@ describe('Hook: useMap', () => {
       },
     );
 
-    const mapInstance = vi.mocked(leaflet.map).mock.results[0].value;
-    const tileLayerInstance =
-      vi.mocked(leaflet.tileLayer).mock.results[0].value;
-
-    expect(tileLayerInstance.addTo).toHaveBeenCalledWith(mapInstance);
+    expect(mocks.tileLayerInstance.addTo).toHaveBeenCalledWith(
+      mocks.mapInstance,
+    );
   });
 
   it('changes map view when the city changes', async () => {
@@ -105,10 +102,8 @@ describe('Hook: useMap', () => {
       city: anotherCity,
     });
 
-    const mapInstance = vi.mocked(leaflet.map).mock.results[0].value;
-
     await waitFor(() => {
-      expect(mapInstance.setView).toHaveBeenLastCalledWith(
+      expect(mocks.mapInstance.setView).toHaveBeenLastCalledWith(
         {
           lat: anotherCity.location.latitude,
           lng: anotherCity.location.longitude,

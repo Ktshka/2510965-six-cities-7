@@ -1,9 +1,9 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
+import { CITIES, AuthorizationStatus } from '../../const';
 import { useAppDispatch, useAppSelector } from '../../hooks';
-import { login } from '../../store/action';
-import { AuthorizationStatus } from '../../const';
+import { login, changeCity } from '../../store/action';
 import { selectAuthorizationStatus } from '../../store/selectors';
 
 function LoginPage() {
@@ -15,9 +15,18 @@ function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
+  const [randomCity] = useState(
+    () => CITIES[Math.floor(Math.random() * CITIES.length)]
+  );
+
   const handleSubmit = (evt: FormEvent<HTMLFormElement>) => {
     evt.preventDefault();
     dispatch(login({ email, password }));
+  };
+
+  const handleCityClick = () => {
+    dispatch(changeCity(randomCity));
+    navigate('/');
   };
 
   useEffect(() => {
@@ -87,8 +96,8 @@ function LoginPage() {
                   placeholder="Password"
                   value={password}
                   onChange={(evt) => setPassword(evt.target.value)}
-                  pattern=".*\S.*"
-                  title="Password must contain at least one non-space character"
+                  pattern="(?=.*[A-Za-z])(?=.*[0-9]).+"
+                  title="Password must contain at least one letter and one number"
                   required
                 />
               </div>
@@ -104,8 +113,12 @@ function LoginPage() {
 
           <section className="locations locations--login locations--current">
             <div className="locations__item">
-              <Link className="locations__item-link" to="/">
-                <span>Amsterdam</span>
+              <Link
+                className="locations__item-link"
+                to="/"
+                onClick={handleCityClick}
+              >
+                <span>{randomCity.name}</span>
               </Link>
             </div>
           </section>
