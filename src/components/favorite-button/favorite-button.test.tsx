@@ -101,7 +101,7 @@ describe('Component: FavoriteButton', () => {
       status: 1,
     });
     expect(mockDispatch).toHaveBeenCalledTimes(1);
-    expect(typeof mockDispatch.mock.calls[0][0]).toBe('function');
+    expect(mockDispatch).toHaveBeenCalledWith(expect.any(Function));
   });
 
   it('removes an offer from bookmarks for an authorized user', () => {
@@ -116,7 +116,7 @@ describe('Component: FavoriteButton', () => {
       status: 0,
     });
     expect(mockDispatch).toHaveBeenCalledTimes(1);
-    expect(typeof mockDispatch.mock.calls[0][0]).toBe('function');
+    expect(mockDispatch).toHaveBeenCalledWith(expect.any(Function));
   });
 
   it('redirects unauthorized user to login page', () => {
