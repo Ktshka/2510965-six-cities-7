@@ -9,7 +9,10 @@ const mocks = vi.hoisted(() => {
   const activeIcon = { name: 'active-icon' };
 
   return {
-    useMap: vi.fn(),
+    useMap: vi.fn<
+      [ref: { current: HTMLElement | null }, city: City],
+      unknown
+    >(),
     icon: vi.fn((options: { iconUrl: string }) =>
       options.iconUrl === '/img/pin-active.svg'
         ? activeIcon
@@ -156,12 +159,12 @@ describe('Component: Map', () => {
       />,
     );
 
-    expect(mocks.useMap).toHaveBeenCalledWith(
-      expect.objectContaining({
-        current: expect.any(HTMLElement),
-      }),
-      mockCity,
-    );
+    expect(mocks.useMap).toHaveBeenCalledTimes(1);
+
+    const mapRef = mocks.useMap.mock.calls[0]?.[0];
+
+    expect(mapRef?.current).toBeInstanceOf(HTMLElement);
+    expect(mocks.useMap).toHaveBeenCalledWith(mapRef, mockCity);
   });
 
   it('creates markers for all offers', () => {
