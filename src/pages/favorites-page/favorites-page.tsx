@@ -1,21 +1,15 @@
 import { Link } from 'react-router-dom';
 
 import OfferCard from '../../components/offer-card/offer-card';
-import { AuthorizationStatus } from '../../const';
+import UserMenu from '../../components/user-menu/user-menu';
 import { useAppSelector } from '../../hooks';
 import {
-  selectAuthorizationStatus,
   selectFavoriteOffers,
-  selectFavoriteOffersCount,
-  selectUser,
 } from '../../store/selectors';
 import type { Offer } from '../../types/offer';
 
 function FavoritesPage() {
   const favoriteOffers = useAppSelector(selectFavoriteOffers);
-  const favoriteOffersCount = useAppSelector(selectFavoriteOffersCount);
-  const authorizationStatus = useAppSelector(selectAuthorizationStatus);
-  const user = useAppSelector(selectUser);
 
   const offersByCity = favoriteOffers.reduce<Record<string, Offer[]>>(
     (acc, offer) => {
@@ -32,7 +26,11 @@ function FavoritesPage() {
   );
 
   return (
-    <div className="page">
+    <div
+      className={`page${
+        favoriteOffers.length === 0 ? ' page--favorites-empty' : ''
+      }`}
+    >
       <header className="header">
         <div className="container">
           <div className="header__wrapper">
@@ -50,30 +48,7 @@ function FavoritesPage() {
 
             <nav className="header__nav">
               <ul className="header__nav-list">
-                {authorizationStatus === AuthorizationStatus.Auth && (
-                  <>
-                    <li className="header__nav-item user">
-                      <Link
-                        className="header__nav-link header__nav-link--profile"
-                        to="/favorites"
-                      >
-                        <div className="header__avatar-wrapper user__avatar-wrapper" />
-                        <span className="header__user-name user__name">
-                          {user?.email}
-                        </span>
-                        <span className="header__favorite-count">
-                          {favoriteOffersCount}
-                        </span>
-                      </Link>
-                    </li>
-
-                    <li className="header__nav-item">
-                      <Link className="header__nav-link" to="/login">
-                        <span className="header__signout">Sign out</span>
-                      </Link>
-                    </li>
-                  </>
-                )}
+                <UserMenu />
               </ul>
             </nav>
           </div>

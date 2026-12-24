@@ -50,4 +50,28 @@ describe('ReviewList component', () => {
     expect(screen.getByText('0')).toBeInTheDocument();
     expect(screen.getByRole('list')).toBeEmptyDOMElement();
   });
+
+  it('sorts reviews from newest to oldest and shows at most ten', () => {
+    const reviews: Review[] = Array.from({ length: 12 }, (_, index) => {
+      const number = index + 1;
+
+      return {
+        ...mockReviews[0],
+        id: `review-${number}`,
+        comment: `Comment #${number}`,
+        date: `2024-${String(number).padStart(2, '0')}-01T10:00:00.000Z`,
+      };
+    });
+
+    render(<ReviewList reviews={reviews} />);
+
+    expect(screen.getByText('12')).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(10);
+    expect(screen.getAllByRole('listitem')[0]).toHaveTextContent(
+      'Comment #12',
+    );
+    expect(screen.getAllByRole('listitem')[9]).toHaveTextContent(
+      'Comment #3',
+    );
+  });
 });

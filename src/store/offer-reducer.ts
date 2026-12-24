@@ -8,10 +8,11 @@ import {
   fetchNearOffers,
   fetchOffer,
   fetchReviews,
+  logout,
   postReview,
 } from './action';
 
-export type OfferPageState = {
+type OfferPageState = {
   offer: Offer | null;
   nearOffers: Offer[];
   reviews: Review[];
@@ -33,6 +34,8 @@ export const offerReducer = createReducer(initialState, (builder) =>
   builder
     .addCase(fetchOffer.pending, (state) => {
       state.offer = null;
+      state.nearOffers = [];
+      state.reviews = [];
       state.isOfferLoading = true;
       state.isOfferNotFound = false;
     })
@@ -55,18 +58,34 @@ export const offerReducer = createReducer(initialState, (builder) =>
       state.isReviewSending = true;
     })
     .addCase(postReview.fulfilled, (state, action) => {
-      state.reviews.push(action.payload);
+      state.reviews.unshift(action.payload);
       state.isReviewSending = false;
     })
     .addCase(postReview.rejected, (state) => {
       state.isReviewSending = false;
     })
     .addCase(changeFavoriteStatus.fulfilled, (state, action) => {
-      if (state.offer?.id === action.payload.id) {
-        state.offer = {
-          ...action.payload,
-          isFavorite: action.meta.arg.status === 1,
-        };
+      const updatedOffer = {
+        ...action.payload,
+        isFavorite: action.meta.arg.status === 1,
+      };
+
+      if (state.offer?.id === updatedOffer.id) {
+        state.offer = updatedOffer;
       }
+
+      state.nearOffers = state.nearOffers.map((offer) =>
+        offer.id === updatedOffer.id ? updatedOffer : offer,
+      );
+    })
+    .addCase(logout, (state) => {
+      if (state.offer) {
+        state.offer.isFavorite = false;
+      }
+
+      state.nearOffers = state.nearOffers.map((offer) => ({
+        ...offer,
+        isFavorite: false,
+      }));
     }),
 );

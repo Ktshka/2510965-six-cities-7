@@ -45,7 +45,7 @@ const mockOffer: Offer = {
   rating: 4.5,
   previewImage: 'img/offer.jpg',
   images: ['img/offer-1.jpg'],
-  description: ['Comfortable apartment'],
+  description: 'Comfortable apartment',
   bedrooms: 2,
   maxAdults: 4,
   goods: ['Wi-Fi'],

@@ -60,7 +60,7 @@ describe('Component: ReviewForm', () => {
     expect(document.getElementById('4-stars')).toBeInTheDocument();
     expect(document.getElementById('3-stars')).toBeInTheDocument();
     expect(document.getElementById('2-stars')).toBeInTheDocument();
-    expect(document.getElementById('1-star')).toBeInTheDocument();
+    expect(document.getElementById('1-stars')).toBeInTheDocument();
   });
 
   it('disables the submit button initially', () => {
@@ -110,6 +110,15 @@ describe('Component: ReviewForm', () => {
     fillReview(reviewText);
 
     expect(screen.getByRole('button', { name: 'Submit' })).toBeEnabled();
+  });
+
+  it('keeps the submit button disabled when the review is longer than 300 characters', () => {
+    renderReviewForm();
+
+    selectRating(5);
+    fillReview('A'.repeat(301));
+
+    expect(screen.getByRole('button', { name: 'Submit' })).toBeDisabled();
   });
 
   it('disables the form controls while a review is being sent', () => {
@@ -174,5 +183,8 @@ describe('Component: ReviewForm', () => {
 
     expect(screen.getByLabelText('Your review')).toHaveValue(reviewText);
     expect(document.getElementById('3-stars')).toBeChecked();
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Could not send the review',
+    );
   });
 });

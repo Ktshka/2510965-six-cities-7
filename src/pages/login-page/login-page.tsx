@@ -62,8 +62,6 @@ function LoginPage() {
 
             <form
               className="login__form form"
-              action="#"
-              method="post"
               onSubmit={handleSubmit}
             >
               <div className="login__input-wrapper form__input-wrapper">

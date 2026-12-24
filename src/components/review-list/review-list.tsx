@@ -5,16 +5,31 @@ type ReviewListProps = {
   reviews: Review[];
 };
 
+const MAX_REVIEWS = 10;
+
 function ReviewList({ reviews }: ReviewListProps) {
+  const visibleReviews = [...reviews]
+    .sort((reviewA, reviewB) => reviewB.date.localeCompare(reviewA.date))
+    .slice(0, MAX_REVIEWS);
+  const keyCounts = new Map<string, number>();
+
   return (
     <>
       <h2 className="reviews__title">
         Reviews &middot; <span className="reviews__amount">{reviews.length}</span>
       </h2>
       <ul className="reviews__list">
-        {reviews.map((review) => (
-          <ReviewItem key={review.id} review={review} />
-        ))}
+        {visibleReviews.map((review) => {
+          const occurrence = keyCounts.get(review.id) ?? 0;
+          keyCounts.set(review.id, occurrence + 1);
+
+          return (
+            <ReviewItem
+              key={`${review.id}-${occurrence}`}
+              review={review}
+            />
+          );
+        })}
       </ul>
     </>
   );
