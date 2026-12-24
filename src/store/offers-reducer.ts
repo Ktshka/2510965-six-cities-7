@@ -9,6 +9,7 @@ import {
   fetchFavoriteOffers,
   fetchOffers,
   fillOffers,
+  logout,
 } from './action';
 
 type OffersState = {
@@ -77,7 +78,11 @@ export const offersReducer = createReducer(initialState, (builder) =>
           (offer) => offer.id === updatedOffer.id,
         );
 
-        if (!alreadyInFavorites) {
+        if (alreadyInFavorites) {
+          state.favoriteOffers = state.favoriteOffers.map((offer) =>
+            offer.id === updatedOffer.id ? updatedOffer : offer,
+          );
+        } else {
           state.favoriteOffers.push(updatedOffer);
         }
       } else {
@@ -85,5 +90,13 @@ export const offersReducer = createReducer(initialState, (builder) =>
           (offer) => offer.id !== updatedOffer.id,
         );
       }
+    })
+    .addCase(logout, (state) => {
+      state.favoriteOffers = [];
+
+      state.offers = state.offers.map((offer) => ({
+        ...offer,
+        isFavorite: false,
+      }));
     }),
 );

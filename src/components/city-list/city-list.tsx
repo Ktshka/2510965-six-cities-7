@@ -1,6 +1,7 @@
 import { memo } from 'react';
 
 import type { City } from '../../types/offer';
+import './city-list.css';
 
 type CityListProps = {
   cities: City[];
@@ -18,18 +19,15 @@ function CityList({
       <ul className="locations__list tabs__list">
         {cities.map((city) => (
           <li className="locations__item" key={city.name}>
-            <a
-              className={`locations__item-link tabs__item${
+            <button
+              className={`button locations__item-link tabs__item${
                 city.name === currentCity.name ? ' tabs__item--active' : ''
               }`}
-              href="#"
-              onClick={(evt) => {
-                evt.preventDefault();
-                onCityChange(city);
-              }}
+              type="button"
+              onClick={() => onCityChange(city)}
             >
               <span>{city.name}</span>
-            </a>
+            </button>
           </li>
         ))}
       </ul>

@@ -10,13 +10,14 @@ import { postReview } from '../../store/action';
 import { selectIsReviewSending } from '../../store/selectors';
 
 const MIN_COMMENT_LENGTH = 50;
+const MAX_COMMENT_LENGTH = 300;
 
 const RATING_STARS = [
   { value: 5, id: '5-stars', title: 'perfect' },
   { value: 4, id: '4-stars', title: 'good' },
   { value: 3, id: '3-stars', title: 'not bad' },
   { value: 2, id: '2-stars', title: 'badly' },
-  { value: 1, id: '1-star', title: 'terribly' },
+  { value: 1, id: '1-stars', title: 'terribly' },
 ];
 
 type ReviewFormState = {
@@ -36,6 +37,7 @@ function ReviewForm({ offerId }: ReviewFormProps) {
     rating: 0,
     review: '',
   });
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const handleRatingChange = (evt: ChangeEvent<HTMLInputElement>) => {
     setFormData({
@@ -54,6 +56,7 @@ function ReviewForm({ offerId }: ReviewFormProps) {
   const isSubmitDisabled =
     formData.rating === 0 ||
     formData.review.trim().length < MIN_COMMENT_LENGTH ||
+    formData.review.trim().length > MAX_COMMENT_LENGTH ||
     isReviewSending;
 
   const handleSubmit = async (evt: FormEvent<HTMLFormElement>) => {
@@ -62,6 +65,8 @@ function ReviewForm({ offerId }: ReviewFormProps) {
     if (isSubmitDisabled) {
       return;
     }
+
+    setSubmitError(null);
 
     try {
       await dispatch(
@@ -79,15 +84,15 @@ function ReviewForm({ offerId }: ReviewFormProps) {
         review: '',
       });
     } catch {
-      // При ошибке отправки введённые данные остаются в форме.
+      setSubmitError(
+        'Could not send the review. Please try again.',
+      );
     }
   };
 
   return (
     <form
       className="reviews__form form"
-      action="#"
-      method="post"
       onSubmit={(evt) => {
         void handleSubmit(evt);
       }}
@@ -137,10 +142,11 @@ function ReviewForm({ offerId }: ReviewFormProps) {
         <p className="reviews__help">
           To submit review please make sure to set{' '}
           <span className="reviews__star">rating</span> and describe your stay
-          with at least{' '}
+          with{' '}
           <b className="reviews__text-amount">
-            {MIN_COMMENT_LENGTH} characters
-          </b>.
+            {MIN_COMMENT_LENGTH} to {MAX_COMMENT_LENGTH} characters
+          </b>
+          .
         </p>
 
         <button
@@ -151,6 +157,12 @@ function ReviewForm({ offerId }: ReviewFormProps) {
           {isReviewSending ? 'Submitting...' : 'Submit'}
         </button>
       </div>
+
+      {submitError && (
+        <p className="reviews__error" role="alert">
+          {submitError}
+        </p>
+      )}
     </form>
   );
 }

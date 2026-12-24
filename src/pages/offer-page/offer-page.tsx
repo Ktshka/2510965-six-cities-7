@@ -1,4 +1,3 @@
-
 import { useEffect } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 
@@ -8,6 +7,7 @@ import OffersList from '../../components/offer-list/offer-list';
 import ReviewForm from '../../components/review-form/review-form';
 import ReviewList from '../../components/review-list/review-list';
 import Spinner from '../../components/spinner/spinner';
+import UserMenu from '../../components/user-menu/user-menu';
 
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import {
@@ -23,12 +23,11 @@ import {
   selectIsOfferLoading,
   selectIsOfferNotFound,
   selectAuthorizationStatus,
-  selectFavoriteOffersCount,
-  selectUser,
 } from '../../store/selectors';
 
 const MAX_RATING = 5;
 const MAX_GALLERY_IMAGES = 6;
+const MAX_NEAR_OFFERS = 3;
 
 function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
@@ -44,8 +43,6 @@ function OfferPage() {
   const isOfferLoading = useAppSelector(selectIsOfferLoading);
   const isOfferNotFound = useAppSelector(selectIsOfferNotFound);
   const authorizationStatus = useAppSelector(selectAuthorizationStatus);
-  const favoriteOffersCount = useAppSelector(selectFavoriteOffersCount);
-  const user = useAppSelector(selectUser);
 
   useEffect(() => {
     if (!id) {
@@ -70,6 +67,10 @@ function OfferPage() {
   }
 
   const ratingWidth = `${(Math.round(offer.rating) / MAX_RATING) * 100}%`;
+  const nearbyOffers = nearOffers
+    .filter((nearOffer) => nearOffer.id !== offer.id)
+    .slice(0, MAX_NEAR_OFFERS);
+  const mapOffers = [...nearbyOffers, offer];
 
   return (
     <div className="page">
@@ -90,26 +91,7 @@ function OfferPage() {
 
             <nav className="header__nav">
               <ul className="header__nav-list">
-                <li className="header__nav-item user">
-                  <Link
-                    className="header__nav-link header__nav-link--profile"
-                    to="/favorites"
-                  >
-                    <div className="header__avatar-wrapper user__avatar-wrapper" />
-                    <span className="header__user-name user__name">
-                      {user?.email}
-                    </span>
-                    <span className="header__favorite-count">
-                      {favoriteOffersCount}
-                    </span>
-                  </Link>
-                </li>
-
-                <li className="header__nav-item">
-                  <Link className="header__nav-link" to="/login">
-                    <span className="header__signout">Sign out</span>
-                  </Link>
-                </li>
+                <UserMenu />
               </ul>
             </nav>
           </div>
@@ -224,7 +206,7 @@ function OfferPage() {
                 <ReviewList reviews={reviews} />
 
                 {authorizationStatus === AuthorizationStatus.Auth && (
-                  <ReviewForm offerId={offer.id} />
+                  <ReviewForm key={offer.id} offerId={offer.id} />
                 )}
               </section>
             </div>
@@ -232,9 +214,9 @@ function OfferPage() {
 
           <Map
             city={offer.city}
-            offers={nearOffers}
+            offers={mapOffers}
             className="offer__map"
-            activeOfferId={null}
+            activeOfferId={offer.id}
           />
         </section>
 
@@ -243,7 +225,7 @@ function OfferPage() {
             <h2 className="near-places__title">
               Other places in the neighbourhood
             </h2>
-            <OffersList offers={nearOffers} variant="near-places" />
+            <OffersList offers={nearbyOffers} variant="near-places" />
           </section>
         </div>
       </main>

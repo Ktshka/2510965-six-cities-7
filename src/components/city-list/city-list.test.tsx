@@ -55,7 +55,7 @@ describe('Component: CityList', () => {
       />,
     );
 
-    const activeLink = screen.getByRole('link', { name: 'Cologne' });
+    const activeLink = screen.getByRole('button', { name: 'Cologne' });
 
     expect(activeLink).toHaveClass('tabs__item--active');
   });
@@ -70,11 +70,11 @@ describe('Component: CityList', () => {
     );
 
     expect(
-      screen.getByRole('link', { name: 'Cologne' }),
+      screen.getByRole('button', { name: 'Cologne' }),
     ).not.toHaveClass('tabs__item--active');
 
     expect(
-      screen.getByRole('link', { name: 'Brussels' }),
+      screen.getByRole('button', { name: 'Brussels' }),
     ).not.toHaveClass('tabs__item--active');
   });
 
@@ -89,7 +89,7 @@ describe('Component: CityList', () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole('link', { name: 'Cologne' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cologne' }));
 
     expect(onCityChange).toHaveBeenCalledTimes(1);
     expect(onCityChange).toHaveBeenCalledWith(mockCities[1]);

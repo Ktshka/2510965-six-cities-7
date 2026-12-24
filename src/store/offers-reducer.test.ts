@@ -7,6 +7,7 @@ import {
   changeCity,
   fillOffers,
   fetchOffers,
+  logout,
 } from './action';
 import { offersReducer } from './offers-reducer';
 
@@ -35,7 +36,7 @@ const mockOffer: Offer = {
   rating: 4.5,
   previewImage: 'img/offer.jpg',
   images: ['img/offer-1.jpg'],
-  description: ['Comfortable apartment'],
+  description: 'Comfortable apartment',
   bedrooms: 2,
   maxAdults: 4,
   goods: ['Wi-Fi'],
@@ -114,5 +115,21 @@ describe('Offers reducer', () => {
     );
 
     expect(state.isOffersLoading).toBe(false);
+  });
+
+  it('clears favorite offers and favorite marks after logout', () => {
+    const favoriteOffer = { ...mockOffer, isFavorite: true };
+    const state = offersReducer(
+      {
+        city: DEFAULT_CITY,
+        offers: [favoriteOffer],
+        favoriteOffers: [favoriteOffer],
+        isOffersLoading: false,
+      },
+      logout(),
+    );
+
+    expect(state.favoriteOffers).toEqual([]);
+    expect(state.offers[0].isFavorite).toBe(false);
   });
 });

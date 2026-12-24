@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+
 function NotFoundPage() {
   return (
     <div className="page page--gray page--login">
@@ -5,9 +7,12 @@ function NotFoundPage() {
         <div className="page__login-container container">
           <section className="login">
             <h1 className="login__title">404 Not Found</h1>
-            <a href="/" className="login__submit form__submit button">
-                                Go to Main Page
-            </a>
+            <Link
+              to="/"
+              className="login__submit form__submit button"
+            >
+              Go to Main Page
+            </Link>
           </section>
         </div>
       </main>

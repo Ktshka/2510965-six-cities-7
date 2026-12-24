@@ -5,7 +5,7 @@ import type { AxiosInstance } from 'axios';
 import type { City, Offer } from '../types/offer';
 import type { AuthInfo, LoginData } from '../types/auth-info';
 import type { Review, NewReview } from '../types/review';
-import { saveToken } from '../services/token';
+import { dropToken, getToken, saveToken } from '../services/token';
 
 type ThunkExtra = {
   extra: AxiosInstance;
@@ -19,6 +19,9 @@ const getErrorStatus = (error: unknown): number => {
 
   return 0;
 };
+
+const resetFavoriteMarks = (offers: Offer[]): Offer[] =>
+  offers.map((offer) => ({ ...offer, isFavorite: false }));
 
 type OfferThunkConfig = {
   extra: AxiosInstance;
@@ -38,7 +41,7 @@ export const fetchOffers = createAsyncThunk<
   async (_arg, { extra: api, rejectWithValue }) => {
     try {
       const { data } = await api.get<Offer[]>('/offers');
-      return data;
+      return getToken() ? data : resetFavoriteMarks(data);
     } catch (error) {
       return rejectWithValue(getErrorStatus(error));
     }
@@ -54,7 +57,7 @@ export const fetchFavoriteOffers = createAsyncThunk<
   async (_arg, { extra: api, rejectWithValue }) => {
     try {
       const { data } = await api.get<Offer[]>('/favorite');
-      return data;
+      return getToken() ? data : [];
     } catch (error) {
       return rejectWithValue(getErrorStatus(error));
     }
@@ -88,7 +91,7 @@ export const fetchOffer = createAsyncThunk<
   async (offerId, { extra: api, rejectWithValue }) => {
     try {
       const { data } = await api.get<Offer>(`/offers/${offerId}`);
-      return data;
+      return getToken() ? data : { ...data, isFavorite: false };
     } catch (error) {
       if (
         typeof error === 'object' &&
@@ -118,7 +121,7 @@ export const fetchNearOffers = createAsyncThunk<
       const { data } = await api.get<Offer[]>(
         `/offers/${offerId}/nearby`,
       );
-      return data;
+      return getToken() ? data : resetFavoriteMarks(data);
     } catch (error) {
       return rejectWithValue(getErrorStatus(error));
     }
@@ -200,3 +203,21 @@ export const login = createAsyncThunk<
 );
 
 export const logout = createAction('user/logout');
+
+export const logoutUser = createAsyncThunk<void, undefined, ThunkExtra>(
+  'user/logoutRequest',
+  async (_arg, { extra: api, dispatch }) => {
+    const token = getToken();
+
+    dispatch(logout());
+    dropToken();
+
+    try {
+      await api.delete('/logout', {
+        headers: token ? { 'X-Token': token } : undefined,
+      });
+    } catch {
+      // Локальная сессия уже завершена, ошибка сервера её не восстановит.
+    }
+  },
+);

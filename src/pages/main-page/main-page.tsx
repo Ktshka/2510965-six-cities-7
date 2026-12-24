@@ -7,19 +7,16 @@ import Map from '../../components/map/map';
 import OffersList from '../../components/offer-list/offer-list';
 import SortingOptions from '../../components/sorting-options/sorting-options';
 import Spinner from '../../components/spinner/spinner';
+import UserMenu from '../../components/user-menu/user-menu';
 
-import { CITIES, SortType, AuthorizationStatus } from '../../const';
+import { CITIES, SortType } from '../../const';
 import { useAppDispatch, useAppSelector } from '../../hooks';
-import { changeCity, logout } from '../../store/action';
-import { dropToken } from '../../services/token';
+import { changeCity } from '../../store/action';
 import {
   selectCity,
   selectCityOffers,
-  selectFavoriteOffersCount,
   selectIsOffersLoading,
   selectSortedOffers,
-  selectAuthorizationStatus,
-  selectUser,
 } from '../../store/selectors';
 import type { City } from '../../types/offer';
 
@@ -28,10 +25,7 @@ function MainPage() {
 
   const city = useAppSelector(selectCity);
   const cityOffers = useAppSelector(selectCityOffers);
-  const favoriteOffersCount = useAppSelector(selectFavoriteOffersCount);
   const isOffersLoading = useAppSelector(selectIsOffersLoading);
-  const authorizationStatus = useAppSelector(selectAuthorizationStatus);
-  const user = useAppSelector(selectUser);
 
   const [activeSortType, setActiveSortType] = useState<SortType>(
     SortType.Popular,
@@ -61,12 +55,8 @@ function MainPage() {
     [],
   );
 
-  const handleLogout = useCallback(() => {
-    dropToken();
-    dispatch(logout());
-  }, [dispatch]);
-
   const isEmpty = !isOffersLoading && cityOffers.length === 0;
+  const placesWord = cityOffers.length === 1 ? 'place' : 'places';
 
   let placesContent: JSX.Element;
 
@@ -78,7 +68,7 @@ function MainPage() {
     placesContent = (
       <>
         <b className="places__found">
-          {cityOffers.length} places to stay in {city.name}
+          {cityOffers.length} {placesWord} to stay in {city.name}
         </b>
 
         <SortingOptions
@@ -116,47 +106,18 @@ function MainPage() {
 
             <nav className="header__nav">
               <ul className="header__nav-list">
-                {authorizationStatus === AuthorizationStatus.Auth ? (
-                  <>
-                    <li className="header__nav-item user">
-                      <Link
-                        className="header__nav-link header__nav-link--profile"
-                        to="/favorites"
-                      >
-                        <div className="header__avatar-wrapper user__avatar-wrapper" />
-                        <span className="header__user-name user__name">
-                          {user?.email}
-                        </span>
-                        <span className="header__favorite-count">
-                          {favoriteOffersCount}
-                        </span>
-                      </Link>
-                    </li>
-
-                    <li className="header__nav-item">
-                      <button
-                        className="header__nav-link"
-                        type="button"
-                        onClick={handleLogout}
-                      >
-                        <span className="header__signout">Sign out</span>
-                      </button>
-                    </li>
-                  </>
-                ) : (
-                  <li className="header__nav-item">
-                    <Link className="header__nav-link" to="/login">
-                      <span className="header__login">Sign in</span>
-                    </Link>
-                  </li>
-                )}
+                <UserMenu />
               </ul>
             </nav>
           </div>
         </div>
       </header>
 
-      <main className="page__main page__main--index">
+      <main
+        className={`page__main page__main--index${
+          isEmpty ? ' page__main--index-empty' : ''
+        }`}
+      >
         <h1 className="visually-hidden">Cities</h1>
 
         <div className="tabs">

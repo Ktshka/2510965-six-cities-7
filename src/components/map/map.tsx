@@ -71,7 +71,7 @@ function Map({
         offerId === activeOfferId ? activeMarkerIcon : defaultMarkerIcon
       );
     });
-  }, [activeOfferId]);
+  }, [activeOfferId, offers]);
 
   return (
     <section

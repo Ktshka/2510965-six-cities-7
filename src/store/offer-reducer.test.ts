@@ -5,9 +5,11 @@ import type { Offer } from '../types/offer';
 import type { Review } from '../types/review';
 
 import {
+  changeFavoriteStatus,
   fetchOffer,
   fetchNearOffers,
   fetchReviews,
+  logout,
   postReview,
 } from './action';
 import { offerReducer } from './offer-reducer';
@@ -35,7 +37,7 @@ const mockOffer: Offer = {
   rating: 4.5,
   previewImage: 'img/offer.jpg',
   images: ['img/offer-1.jpg'],
-  description: ['Comfortable apartment'],
+  description: 'Comfortable apartment',
   bedrooms: 2,
   maxAdults: 4,
   goods: ['Wi-Fi'],
@@ -206,5 +208,45 @@ describe('Offer reducer', () => {
     );
 
     expect(state.isReviewSending).toBe(false);
+  });
+
+  it('clears favorite marks on the offer and nearby offers after logout', () => {
+    const favoriteOffer = { ...mockOffer, isFavorite: true };
+    const state = offerReducer(
+      {
+        offer: favoriteOffer,
+        nearOffers: [{ ...favoriteOffer, id: 'offer-2' }],
+        reviews: [mockReview],
+        isOfferLoading: false,
+        isOfferNotFound: false,
+        isReviewSending: false,
+      },
+      logout(),
+    );
+
+    expect(state.offer?.isFavorite).toBe(false);
+    expect(state.nearOffers.every((offer) => !offer.isFavorite)).toBe(true);
+    expect(state.reviews).toEqual([mockReview]);
+  });
+
+  it('updates favorite marks in nearby offers after a favorite change', () => {
+    const state = offerReducer(
+      {
+        offer: mockOffer,
+        nearOffers: [mockOffer],
+        reviews: [],
+        isOfferLoading: false,
+        isOfferNotFound: false,
+        isReviewSending: false,
+      },
+      changeFavoriteStatus.fulfilled(
+        mockOffer,
+        'request-id',
+        { offerId: mockOffer.id, status: 1 },
+      ),
+    );
+
+    expect(state.offer?.isFavorite).toBe(true);
+    expect(state.nearOffers[0].isFavorite).toBe(true);
   });
 });

@@ -1,10 +1,11 @@
 import { configureStore } from '@reduxjs/toolkit';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AxiosInstance } from 'axios';
 
 import type { Offer } from '../types/offer';
 import type { AuthInfo } from '../types/auth-info';
 import type { Review } from '../types/review';
+import { dropToken, getToken, saveToken } from '../services/token';
 
 import {
   fetchOffers,
@@ -15,6 +16,7 @@ import {
   fetchReviews,
   postReview,
   checkAuth,
+  logoutUser,
 } from './action';
 
 const mockOffer: Offer = {
@@ -40,7 +42,7 @@ const mockOffer: Offer = {
   rating: 4.5,
   previewImage: 'img/offer.jpg',
   images: ['img/offer-1.jpg'],
-  description: ['Comfortable apartment'],
+  description: 'Comfortable apartment',
   bedrooms: 2,
   maxAdults: 4,
   goods: ['Wi-Fi'],
@@ -83,9 +85,14 @@ const createMockApi = () =>
   ({
     get: vi.fn(),
     post: vi.fn(),
+    delete: vi.fn(),
   }) as unknown as AxiosInstance;
 
 describe('Async actions', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
   it('fetches offers', async () => {
     const api = createMockApi();
     vi.mocked(api.get).mockResolvedValue({ data: [mockOffer] });
@@ -109,6 +116,8 @@ describe('Async actions', () => {
   });
 
   it('fetches favorite offers', async () => {
+    saveToken('test-token');
+
     const api = createMockApi();
     vi.mocked(api.get).mockResolvedValue({ data: [mockOffer] });
 
@@ -161,6 +170,27 @@ describe('Async actions', () => {
 
     if (fetchOffer.rejected.match(result)) {
       expect(result.payload).toBe(404);
+    }
+  });
+
+  it('resets favorite marks when an offer response arrives after logout', async () => {
+    saveToken('test-token');
+
+    const api = createMockApi();
+    vi.mocked(api.get).mockImplementation(() => {
+      dropToken();
+      return Promise.resolve({
+        data: { ...mockOffer, isFavorite: true },
+      });
+    });
+
+    const store = createTestStore(api);
+    const result = await store.dispatch(fetchOffer('offer-1'));
+
+    expect(result.type).toBe(fetchOffer.fulfilled.type);
+
+    if (fetchOffer.fulfilled.match(result)) {
+      expect(result.payload.isFavorite).toBe(false);
     }
   });
 
@@ -249,5 +279,34 @@ describe('Async actions', () => {
     const result = await store.dispatch(checkAuth());
 
     expect(result.type).toBe(checkAuth.rejected.type);
+  });
+
+  it('logs out on the server and clears the local session', async () => {
+    saveToken('test-token');
+
+    const api = createMockApi();
+    vi.mocked(api.delete).mockResolvedValue({});
+
+    const store = createTestStore(api);
+    const result = await store.dispatch(logoutUser());
+
+    expect(result.type).toBe(logoutUser.fulfilled.type);
+    expect(api.delete).toHaveBeenCalledWith('/logout', {
+      headers: { 'X-Token': 'test-token' },
+    });
+    expect(getToken()).toBe('');
+  });
+
+  it('clears the local session when the logout request fails', async () => {
+    saveToken('test-token');
+
+    const api = createMockApi();
+    vi.mocked(api.delete).mockRejectedValue(new Error('Request failed'));
+
+    const store = createTestStore(api);
+    const result = await store.dispatch(logoutUser());
+
+    expect(result.type).toBe(logoutUser.fulfilled.type);
+    expect(getToken()).toBe('');
   });
 });

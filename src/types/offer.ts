@@ -28,9 +28,8 @@ export type Offer = {
   isPremium: boolean;
   rating: number;
   previewImage: string;
-  // поля для страницы с полным описанием (/offer/:id)
   images: string[];
-  description: string[];
+  description: string;
   bedrooms: number;
   maxAdults: number;
   goods: string[];

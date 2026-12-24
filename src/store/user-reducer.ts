@@ -9,7 +9,7 @@ import {
   logout,
 } from './action';
 
-export type UserState = {
+type UserState = {
   authorizationStatus: AuthorizationStatus;
   user: AuthInfo | null;
 };
